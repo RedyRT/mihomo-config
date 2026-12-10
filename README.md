@@ -1,42 +1,55 @@
 # mihomo-config
 
-Skill для AI-ассистента: создание, изменение, миграция и диагностика конфигураций **mihomo / Clash.Meta**. Структура основана на `singbox-config`, но синтаксис и ограничения проверяются отдельно для mihomo.
+English · [Русский](README.ru.md)
 
-Опорная версия — **официальный mihomo v1.19.34**. Документация сверена 10 декабря 2026 года. Версия встроенного ядра GUI важнее версии самого приложения.
+An AI assistant skill for writing, editing, migrating, and troubleshooting **mihomo / Clash.Meta** configurations. Its structure follows `singbox-config`; syntax and compatibility are checked against mihomo itself.
 
-## Содержимое
+The baseline is **official mihomo v1.19.34**. The documentation was reviewed on December 10, 2026. If you use a GUI, check its bundled core version before relying on version-specific options.
 
-- [SKILL.md](SKILL.md) — точка входа и выбор нужного справочника.
-- [Карта документации](references/documentation-map.md) — все **79 страниц** раздела конфигурации: 78 английских и SUB-RULE с языковым fallback; указатель полей и ссылок.
-- [Общие настройки](references/config-schema.md), [DNS](references/dns-routing.md), [TUN и сетевые режимы](references/network-modes.md).
-- [Протоколы](references/protocols.md), [TLS/Reality/ECH/XHTTP](references/transports-tls.md), [конвертация узлов](references/node-conversion.md), [все типы listeners](references/listeners.md).
-- [Маршрутизация](references/routing.md), [группы и подписки](references/providers-groups.md), [rule providers и MRS](references/rule-sets.md).
-- [Сценарии РФ и диагностика блокировок](references/russia-dpi.md), [миграция](references/migration.md), [CLI/API и диагностика](references/cookbook.md), [порядок генерации](references/workflow.md).
-- [Источники и границы проверки](references/sources.md).
+## Installation
 
-Основной текст skill и справочников — на английском, как в исходном skill. Ассистенту предписано отвечать на языке пользователя.
+Copy the **entire** `mihomo-config` directory, including `references`, `scripts`, `evals`, and `requirements.txt`, to your assistant's skills directory. For clients that support the shared Agent Skills directory, use `~/.agents/skills/mihomo-config/`. Copying `SKILL.md` alone leaves out the references and examples.
 
-## Политика для РФ
+Example requests:
 
-По умолчанию выбранные домены направляются через прокси, остальное — `DIRECT`. Используется проверяемая по формату подборка ItDog Russia Inside, **не полный реестр блокировок**. Китайские правила, AliDNS/DNSPod и географический DNS-fallback не используются как настройки по умолчанию.
+- "Write a mihomo config for Russia that proxies selected blocked domains and sends everything else directly."
+- "Find the DNS loop and explain why TUN misses this app."
+- "Migrate these sing-box nodes without losing Reality or XHTTP settings."
+- "Check whether this MRS provider and these fields work with my core version."
 
-Полный туннель описан как отдельный вариант. Выборочная маршрутизация не скрывает весь трафик. Нет обещаний обхода мобильных белых списков, автоматического отключения TLS-проверок, глобального запрета QUIC или исключений банковских приложений.
+## References
 
-Remnawave и конфигурация серверов Xray/Caddy не входят в skill. Протокольные входящие соединения самого mihomo покрыты как справочник с ограничениями безопасности.
+- [SKILL.md](SKILL.md): entry point and reference guide.
+- [Documentation map](references/documentation-map.md): field index and links for all 79 official configuration pages, including the untranslated SUB-RULE page.
+- [General settings](references/config-schema.md), [DNS](references/dns-routing.md), and [TUN and network modes](references/network-modes.md).
+- [Protocols](references/protocols.md), [TLS, Reality, ECH, and XHTTP](references/transports-tls.md), [node conversion](references/node-conversion.md), and [listeners](references/listeners.md).
+- [Routing](references/routing.md), [groups and subscriptions](references/providers-groups.md), and [rule providers and MRS](references/rule-sets.md).
+- [Russia-specific troubleshooting](references/russia-dpi.md), [migration](references/migration.md), [CLI and API diagnostics](references/cookbook.md), and [configuration workflow](references/workflow.md).
+- [Sources and verification scope](references/sources.md), including source licenses and update policy.
 
-## Примеры
+The skill and references are in English. The assistant responds in the user's language.
 
-| Файл | Назначение |
+## Routing for Russia
+
+The default policy sends selected domains through a proxy and leaves unmatched traffic `DIRECT`. The examples use ItDog Russia Inside, a curated list whose MRS format has been verified. It is not a comprehensive blocklist. China-specific routing presets, AliDNS, DNSPod, and geography-based DNS fallback are not defaults.
+
+Full-tunnel routing is documented separately. Selective routing does not conceal all traffic or guarantee access on mobile networks that use allowlists. The skill does not recommend disabling TLS verification, blocking QUIC globally, or excluding banking apps by default.
+
+Remnawave and Xray/Caddy server configuration are out of scope. The listener reference covers mihomo's own inbound protocols and their security constraints.
+
+## Examples
+
+| File | Purpose |
 |---|---|
-| [local-proxy.yaml](references/templates/local-proxy.yaml) | Локальный HTTP/SOCKS, redir-host; без захвата ОС |
-| [tun-redir-host.yaml](references/templates/tun-redir-host.yaml) | TUN с реальными DNS-адресами |
-| [tun-fake-ip.yaml](references/templates/tun-fake-ip.yaml) | TUN с fake-IP только для выбранных доменов |
+| [local-proxy.yaml](references/templates/local-proxy.yaml) | Local HTTP/SOCKS proxy with redir-host and no OS traffic capture |
+| [tun-redir-host.yaml](references/templates/tun-redir-host.yaml) | TUN with real IP addresses in DNS responses |
+| [tun-fake-ip.yaml](references/templates/tun-fake-ip.yaml) | TUN with fake IPs for selected domains only |
 
-**Это примеры, а не работающие VPN-аккаунты.** Узел использует зарезервированный адрес TEST-NET и демонстрационные параметры. Замените узел целиком данными своего сервера. Настройки TUN адаптируются под платформу; на Linux дополнительный DNS hijack требует `auto-redirect`. DNS-сервисы и загрузка списков должны быть доступны в вашей сети.
+Replace the entire demo node with your server's settings before use. The examples use a reserved TEST-NET address and do not provide working credentials. Adapt TUN settings to your platform; on Linux, extra DNS hijacking requires `auto-redirect`. Check that DNS upstreams and rule downloads are reachable on your network.
 
-## Проверка
+## Validation
 
-Требуется Python 3 и PyYAML:
+Requires Python 3 and PyYAML:
 
 ```bash
 python -m pip install -r requirements.txt
@@ -53,21 +66,10 @@ $env:MIHOMO_TEST_BINARY = 'C:\tools\mihomo.exe'
 python -m unittest discover -s evals -p 'test_*.py'
 ```
 
-Проверяются frontmatter, локальные ссылки, уникальность ключей YAML, ссылки на группы/провайдеры, типы rule providers и инварианты примеров, включая направление выбранных доменов и соответствие режима имени шаблона. `--mihomo` требует v1.19.34 и запускает `-t` в отдельных временных каталогах, исключая подмену профиля через `CLASH_CONFIG_STRING`; TUN и системный прокси не запускаются. `--rules-cache` принимает заранее загруженный `russia_inside_domain.mrs`: скрипт отдельно декодирует его как domain MRS и проверяет непустое содержимое, поскольку `-t` этого не делает.
+The validator checks frontmatter, local links, duplicate YAML keys, group and provider references, rule provider formats, and template invariants. It checks that selected domains target the proxy and that each template uses its advertised capture mode.
 
-`MIHOMO_TEST_BINARY` включает два дополнительных интеграционных теста: защиту от подмены входного конфига и отказ на пустом, постороннем или неверно типизированном MRS. Без этой переменной они пропускаются.
+`--mihomo` requires v1.19.34 and runs `-t` in separate temporary directories. It prevents `CLASH_CONFIG_STRING` from overriding the tested profile, and does not start TUN or change the system proxy. Pass a downloaded `russia_inside_domain.mrs` with `--rules-cache` to verify separately that the file decodes as a nonempty domain MRS; `-t` does not inspect that payload.
 
-Проверка ядром не доказывает доступность сервера, свежую загрузку подписки, работу TUN, DNS или приложений. [Сценарии для оценки поведения ассистента](evals/scenarios.json) проверяют применение справочников отдельно от YAML.
+`MIHOMO_TEST_BINARY` enables two integration tests: one checks that an inherited config cannot replace the test input, and the other checks rejection of empty, invalid, or incorrectly typed MRS files. Without the variable, those tests are skipped.
 
-## Установка
-
-Скопируйте **весь каталог** `mihomo-config`, включая `references`, `scripts`, `evals` и `requirements.txt`, в каталог skills вашего инструмента. Например, для инструментов, поддерживающих общий каталог Agent Skills: `~/.agents/skills/mihomo-config/`. Следуйте соглашению конкретного клиента; один `SKILL.md` без справочников недостаточен.
-
-Примеры запросов:
-
-- «Сделай mihomo-конфиг для РФ: выбранные заблокированные сайты через прокси, остальное напрямую».
-- «Проверь DNS-петлю и почему TUN не перехватывает приложение».
-- «Перенеси эти узлы из sing-box без потери Reality/XHTTP-параметров».
-- «Проверь, подходит ли этот MRS провайдер и поддерживается ли поле моим ядром».
-
-Внешние источники использованы как справочные материалы; тексты сторонних skills не скопированы. Даты, лицензии исходных репозиториев и политика обновления: [sources.md](references/sources.md).
+A successful config check does not establish server reachability, fresh subscription downloads, or live TUN, DNS, or application behavior. The [assistant scenarios](evals/scenarios.json) exercise reference use separately from YAML validation.
