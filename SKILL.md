@@ -1,0 +1,68 @@
+---
+name: mihomo-config
+description: "Use when generating, editing, migrating, reviewing, or troubleshooting mihomo (Clash.Meta) YAML configurations, including Russia split routing, DNS/fake-IP, TUN, proxy nodes and subscriptions, rule providers/MRS, groups, VLESS/Reality/XHTTP, TLS/ECH, listeners, chains, GUI overrides, or controller API failures."
+---
+
+# Mihomo Configuration
+
+Configure **mihomo**, not sing-box or Xray with renamed keys. Match the user's actual core, server profile, platform and routing intent. Reference baseline: official **v1.19.34**; rolling documentation checked **2026-12-10**. See [sources and version policy](references/sources.md).
+
+Default Russia policy: **explicit selected domains → proxy; unmatched traffic → DIRECT**. This is selective routing, not full-tunnel privacy. Do not equate Russian location, `.ru`, `GEOIP,RU`, or a community list with a complete censorship list.
+
+## Reference map
+
+Read the task-specific reference, not the entire directory:
+
+| Task | Reference |
+|---|---|
+| New config, missing inputs, delivery | [Workflow](references/workflow.md) |
+| Global fields, YAML, security, NTP, experiments | [Configuration schema](references/config-schema.md) |
+| DNS bootstrap, redir-host, fake-IP, leaks | [DNS and routing](references/dns-routing.md) |
+| TUN, system proxy, LAN, router/platform differences | [Network modes](references/network-modes.md) |
+| Every outbound protocol and its keys | [Protocols](references/protocols.md) |
+| TLS, Reality, ECH, multiplexing, XHTTP | [Transports and TLS](references/transports-tls.md) |
+| Share links, subscriptions, sing-box/Xray conversion | [Node conversion](references/node-conversion.md) |
+| Groups, proxy providers, health checks | [Providers and groups](references/providers-groups.md) |
+| Rule order, logical rules, sub-rules | [Routing](references/routing.md) |
+| Russia lists, domain/classical/ipcidr, MRS | [Rule sets](references/rule-sets.md) |
+| DPI, mobile allowlists, entry/exit separation | [Russia diagnostics](references/russia-dpi.md) |
+| Legacy keys, version gates, forks | [Migration](references/migration.md) |
+| All listener types, protocol-specific inbound fields | [Listeners](references/listeners.md) |
+| API, commands, symptom-driven troubleshooting | [Cookbook](references/cookbook.md) |
+| Complete official config-page/field lookup | [Documentation map](references/documentation-map.md) |
+
+## Operating contract
+
+1. Identify the **embedded core/version**, not just the GUI version. For existing profiles inspect effective YAML, application overrides, mode and current selections. Preserve unrelated settings.
+2. State operating mode, DNS mode, proxy scope, direct fallback, IPv6 policy and unresolved inputs. Ask only for information that changes correctness. Never invent node credentials or server transport parameters.
+3. Use explicit DNS bootstrap independent of the proxy: `default-nameserver` bootstraps DNS-server hostnames; `proxy-server-nameserver` resolves node hostnames. A provider cannot obtain its only nodes through those same not-yet-loaded nodes.
+4. Couple domain routing to DNS policy. A fake-IP filter changes DNS answers, **not** traffic routing. A DNS `#PROXY` suffix selects a real named outbound/group. `respect-rules` needs independent node resolution.
+5. Keep LAN proxy/DNS/controller bindings local unless sharing is requested. Controller `secret` does not authenticate proxy ports, Unix sockets, named pipes, `external-doh-server`, or debug `/debug` routes. Treat `/configs` output as sensitive; redact credentials and keys.
+6. Preserve certificate verification, SNI, Reality public key/short ID and protocol-specific TLS fields. No global QUIC/STUN blocking, bank-app exclusions, random SNI, or fragmentation prescriptions by default.
+7. Deliver the YAML/change, assumptions, validation result, and remaining runtime checks. Examples contain reserved documentation addresses, not working accounts.
+
+**Before claiming no direct fallback:** routing selects the first usable match; a proxy without UDP support can be skipped. Add a rejection guard for the protected scope where required, and test TCP/UDP separately. `empty-fallback: REJECT` handles empty groups only. Provider `proxy:` is not fail-closed either: v1.19.34's HTTP helper can retry with a direct dial. See [routing](references/routing.md) and [provider bootstrap](references/rule-sets.md).
+
+## Version traps
+
+- Official v1.19.34 supports **XHTTP**; read its actual `xhttp-opts`. Do not inherit sing-box's unsupported-XHTTP claim.
+- `tun.dns-mode` configures OS DNS (v1.19.33+); `dns.enhanced-mode` selects fake-IP/redir-host. They are different.
+- `tun.stack: mips` is a mihomo IP stack (v1.19.31+), not a MIPS-CPU restriction.
+- `hash-key: in-user` works with supported hashing strategies (v1.19.32+), not `round-robin`.
+- Replace removed `relay` with the exit node's `dialer-proxy`; replace removed `global-client-fingerprint` with per-node `client-fingerprint`.
+- MRS supports `domain` and `ipcidr`, **not** `classical`. `type: smart` is fork-specific.
+- `profile.store-fake-ip` persists mappings, not the full upstream DNS answer cache. Do not import sing-box `cache_file`, `http_clients` or DNS route actions.
+
+## Examples and verification
+
+Start with [local proxy](references/templates/local-proxy.yaml), [TUN redir-host](references/templates/tun-redir-host.yaml), or [selective TUN fake-IP](references/templates/tun-fake-ip.yaml). Replace the demonstration node before deployment.
+
+```bash
+python -m pip install -r requirements.txt
+python scripts/validate.py
+python scripts/validate.py --mihomo /path/to/mihomo
+mihomo -v
+mihomo -t -d /path/to/isolated-data -f /absolute/path/config.yaml
+```
+
+Read warnings/errors even with exit code zero: unknown or removed keys can be ignored. Config acceptance proves neither provider downloads, effective GUI settings, TUN capture, proxy connectivity nor success against an ISP's blocking. Validate those separately; report only observed results.

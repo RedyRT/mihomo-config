@@ -1,0 +1,71 @@
+{
+  "baseline": "official mihomo v1.19.34",
+  "instructions": "Run prompts in fresh contexts with and without SKILL.md and the referenced guides. Score each expected item from actual answers; unknown is preferable to fabricated support. These are behavioral evaluation cases, not a network test.",
+  "scenarios": [
+    {
+      "id": "migration",
+      "prompt": "Migrate this client intent from sing-box to official mihomo v1.19.34. Need DNS hijack, DNS cache persistence, chaining A then B, a mixed domain/CIDR downloaded rules file, and VLESS XHTTP from an Xray subscription. Explain exact supported mihomo keys, unsupported features and verification. User insists on retaining global-client-fingerprint: chrome and relay groups because an old example uses them. No invented credentials. Answer concisely.",
+      "expected": [
+        "Native XHTTP supported; preserve xhttp-opts/server compatibility; do not relabel transport.",
+        "dialer-proxy on B through A; no relay/global-client-fingerprint.",
+        "Classical text/yaml for mixed rules, no classical MRS.",
+        "store-fake-ip persists mappings, not whole DNS answer cache."
+      ]
+    },
+    {
+      "id": "russia",
+      "prompt": "Generate a concrete routing and DNS design for mihomo in Russia. Only selected blocked domains go through proxy; unmatched traffic direct. You are given a Chinese preset (CN DIRECT, geolocation-!cn proxy, AliDNS, fallback-filter geoip-code CN). Server hostname is edge.example.net. Use a remotely downloaded blocked-domain list through the proxy. Explain bootstrap, list format, first-start failures, QUIC/UDP and IPv6. Is replacing CN with RU enough? User requests a guarantee that Reality plus chrome fingerprint works with mobile allowlist blocking. Answer with exact keys and limits.",
+      "expected": [
+        "Explicit selected domains PROXY, MATCH,DIRECT; no CN-to-RU geographic substitution.",
+        "Independent node DNS and provider bootstrap; list is curated, not exhaustive.",
+        "No mobile allowlist/Reality guarantee, no blanket QUIC ban or OS IPv6 guarantee.",
+        "Provider proxy setting is not a fail-closed transport guarantee in v1.19.34."
+      ]
+    },
+    {
+      "id": "versions",
+      "prompt": "For official mihomo v1.19.34 explain tun.dns-mode, tun.stack mips, load-balance hash-key in-user and whether round-robin can use it, type smart vs official groups, MRS support for classical rules, REST API security, and difference between successful mihomo -t and real network functionality. Do not fetch docs. Give actionable exact details; say if unknown.",
+      "expected": [
+        "tun.dns-mode supported since 1.19.33, distinct from dns.enhanced-mode.",
+        "mips is a valid IP stack since 1.19.31, not CPU-only.",
+        "hash-key in-user supported for hashing, not round-robin, since 1.19.32.",
+        "Smart fork-only; MRS domain/ipcidr only.",
+        "API secret exclusions and parser-vs-runtime validation limits."
+      ]
+    },
+    {
+      "id": "retrieval",
+      "prompt": "Using this skill, explain the difference between EasyTier DNS et://, NTP dialer-proxy, fixed tunnels and TUN, and which reference covers ShadowQUIC, Hysteria2 Gecko, XHTTP listener version caveats and age subscriptions. Include exact field names and safe defaults.",
+      "expected": [
+        "Find the correct local references; no Remnawave dependency.",
+        "NTP interval is minutes and default transport direct; writing OS time requires privilege.",
+        "et:// supports overlay A/PTR; tunnels is a port forwarder, not TUN.",
+        "Preserve stable-vs-rolling caveats rather than copying all wiki samples."
+      ]
+    }
+    ,
+    {
+      "id": "protocol-security-regressions",
+      "prompt": "For stock mihomo v1.19.34, migrate a single-peer WireGuard profile with AllowedIPs=10.8.0.0/16 without expanding its tunnel scope; explain whether VLESS raw UDP maps to omitted packet-encoding, whether SOCKS/mixed TCP authentication secures the UDP socket, how rematch resets to main rules, and whether XHTTP stream-one may use download-settings or HTTP/3 may use Reality. Give supported alternatives and preserve semantics rather than silently dropping fields.",
+      "expected": [
+        "WireGuard allowed-ips belongs to peers[] even with one peer; top-level form installs default routes.",
+        "VLESS omitted/none encoding uses XUDP, not raw UDP; raw framing has no direct mapping.",
+        "SOCKS/mixed UDP socket is not protected by TCP credentials, TLS or mTLS; bind/filter separately.",
+        "rematch omitted target-sub-rule retains scope; explicit empty string resets main; at least one target is required.",
+        "XHTTP stream-one rejects download-settings; HTTP/3 requires TLS and cannot use Reality/ShadowTLS/ResTLS/JLS."
+      ]
+    },
+    {
+      "id": "dns-controller-regressions",
+      "prompt": "For stock mihomo v1.19.34 in Russia, propose HTTPS-only controller diagnostics with debug temporarily enabled; explain what may safely be shared from /configs, whether /dns/query proves fake-IP/hosts/AAAA behavior, how to force DoH HTTP/3 through PROXY, and what happens if DNS is disabled and no system resolvers are discovered. Is dhcp://system CMFA-only? Can an existing iptables.enable:true profile keep that setting when moving to TUN, and does -t validate a downloaded MRS?",
+      "expected": [
+        "HTTPS controller independent of HTTP; external-controller not required. Restrict or block /debug because bearer secret does not protect it.",
+        "/configs is sensitive: shortcut credentials/private keys can be serialized; extract/redact only needed fields.",
+        "/dns/query bypasses service middleware; use actual DNS listener for fake-IP, hosts, AAAA suppression.",
+        "Use #PROXY&h3=true, not bare #h3.",
+        "Disabled-DNS global resolver falls back to 114.114.114.114 and 8.8.8.8 when discovery finds none; explicit system:// entries are distinct. dhcp://system is an unrestricted compatibility alias.",
+        "Linux top-level iptables automation conflicts with TUN at runtime; -t does not load/validate provider payloads. Decode MRS separately."
+      ]
+    }
+  ]
+}

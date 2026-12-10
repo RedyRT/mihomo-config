@@ -1,0 +1,109 @@
+# Demonstration only: TEST-NET endpoint and sample identity; replace the entire node.
+# Policy: curated Russia-inside domains PROXY, unmatched DIRECT. Not a full tunnel.
+# Baseline: official mihomo v1.19.34. Public resolver availability is network-dependent.
+mixed-port: 7890
+allow-lan: false
+bind-address: 127.0.0.1
+mode: rule
+log-level: info
+ipv6: false
+find-process-mode: strict
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+proxies:
+  - name: EXAMPLE-REPLACE
+    type: vless
+    server: 192.0.2.1
+    port: 443
+    uuid: '11111111-1111-4111-8111-111111111111'
+    network: tcp
+    tls: true
+    udp: true
+    flow: xtls-rprx-vision
+    servername: example.com
+    client-fingerprint: chrome
+    reality-opts:
+      public-key: 'AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA'
+      short-id: '0123456789abcdef'
+
+proxy-groups:
+  - name: PROXY
+    type: select
+    proxies: [EXAMPLE-REPLACE]
+    empty-fallback: REJECT
+
+rule-providers:
+  ru-selected:
+    type: http
+    behavior: domain
+    format: mrs
+    url: 'https://github.com/itdoginfo/allow-domains/releases/latest/download/russia_inside_domain.mrs'
+    path: ./rules/ru-selected.mrs
+    interval: 21600
+    # Requests this download path; core HTTP retry can dial directly on error.
+    # This is not a fail-closed download guarantee. See providers-groups.md.
+    proxy: PROXY
+
+dns:
+  enable: true
+  listen: 127.0.0.1:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  fake-ip-filter-mode: rule
+  fake-ip-filter:
+    - DOMAIN,localhost,real-ip
+    - DOMAIN-SUFFIX,lan,real-ip
+    - DOMAIN-SUFFIX,local,real-ip
+    - RULE-SET,ru-selected,fake-ip
+    - MATCH,real-ip
+  use-hosts: true
+  use-system-hosts: true
+  respect-rules: false
+  default-nameserver: [1.1.1.1]
+  proxy-server-nameserver: [1.1.1.1]
+  nameserver: [1.1.1.1]
+  nameserver-policy:
+    'rule-set:ru-selected':
+      - 'https://1.1.1.1/dns-query#PROXY'
+
+rules:
+  - DOMAIN,localhost,DIRECT
+  - DOMAIN-SUFFIX,lan,DIRECT
+  - DOMAIN-SUFFIX,local,DIRECT
+  - IP-CIDR,127.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,10.0.0.0/8,DIRECT,no-resolve
+  - IP-CIDR,172.16.0.0/12,DIRECT,no-resolve
+  - IP-CIDR,192.168.0.0/16,DIRECT,no-resolve
+  - IP-CIDR,169.254.0.0/16,DIRECT,no-resolve
+  - RULE-SET,ru-selected,PROXY
+  - MATCH,DIRECT
+
+# Windows: strict-route is required for additional DNS-mode hijacking.
+# Linux: enable auto-redirect explicitly when relying on that extra interception.
+# macOS: explicit dns-mode avoids the legacy disabled default. Verify client support.
+tun:
+  enable: true
+  stack: mixed
+  auto-route: true
+  auto-detect-interface: true
+  dns-mode: hijack
+  dns-hijack:
+    - any:53
+    - tcp://any:53
+  strict-route: true
+
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports: [80, 8080]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
