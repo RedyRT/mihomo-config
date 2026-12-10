@@ -62,6 +62,38 @@ For client GUI imports, identify its profile overlay/merge behavior. It may repl
 - Do not silently use placeholder subscriptions, credentials or missing provider files in a purported working result.
 - Do not import panel-side `remnawave:` expansion directives into a standalone core config.
 
+## YAML formatting
+
+Generated profiles and configuration fragments must use readable multiline block-style YAML, both in saved files and fenced `yaml` blocks in chat:
+
+- Use two spaces per indentation level, never tabs.
+- Put each mapping entry on its own line. Expand nested mappings, including proxy nodes, instead of writing inline `{...}` objects.
+- Write lists with one `-` item per line, including single-item lists. Do not use inline `[...]` collections.
+- Separate top-level settings or sections with blank lines.
+- Keep each scalar value intact. Long URLs, keys, credentials and comma-separated routing rules may remain on one line; do not insert line breaks into their values to meet a width limit.
+- A screenshot supplied as a formatting example defines layout only. Do not copy its DNS, routing, security or logging choices unless requested.
+
+Example formatting fragment, not a complete profile:
+
+```yaml
+mode: rule
+
+log-level: info
+
+allow-lan: false
+
+dns:
+  enable: true
+  enhanced-mode: redir-host
+  nameserver:
+    - "1.1.1.1"
+
+rules:
+  - "MATCH,DIRECT"
+```
+
+Expand compact examples from reference material into this format before delivering a configuration. Preserve values and policy when reformatting an existing profile.
+
 ## Verification and delivery
 
 1. Duplicate-key-safe YAML parse and reference checks.
