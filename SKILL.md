@@ -26,6 +26,7 @@ Read the task-specific reference, not the entire directory:
 | Rule order, logical rules, sub-rules | [Routing](references/routing.md) |
 | Russia lists, domain/classical/ipcidr, MRS | [Rule sets](references/rule-sets.md) |
 | DPI, mobile allowlists, entry/exit separation | [Russia diagnostics](references/russia-dpi.md) |
+| December 2026 IP/SNI evidence, sampling limits, recovery choices | [Measured evidence](references/russia-sni-evidence.md) and [conditional strategy](references/russia-dpi.md#conditional-recovery-strategy) |
 | Legacy keys, version gates, forks | [Migration](references/migration.md) |
 | All listener types, protocol-specific inbound fields | [Listeners](references/listeners.md) |
 | API, commands, symptom-driven troubleshooting | [Cookbook](references/cookbook.md) |
@@ -41,6 +42,7 @@ Read the task-specific reference, not the entire directory:
 6. Preserve certificate verification, SNI, Reality public key/short ID and protocol-specific TLS fields. No global QUIC/STUN blocking, bank-app exclusions, random SNI, or fragmentation prescriptions by default.
 7. Deliver the YAML/change, assumptions, validation result, and remaining runtime checks. Examples contain reserved documentation addresses, not working accounts.
 8. Output readable **multiline block-style YAML** in files and chat. Use two spaces per indentation level, one mapping entry or list item per line, and blank lines between top-level sections. Expand nested node objects and lists; never minify a config into one long line or use flow-style collections (`{...}`, `[...]`) in generated configuration. Keep scalar values such as URLs, credentials and comma-separated routing rules intact. Follow the [formatting example](references/workflow.md#yaml-formatting).
+9. For censorship reports, separate dated observations, hypotheses and untested remedies. TCP reachability and a reply to ClientHello do not prove authenticated TLS or VPN success. Suspected IP/SNI filtering calls for controlled comparisons and a server-supported profile or reachable entry, not a hardcoded list of "safe" SNI names. Russia evidence last reviewed **2026-12-11**.
 
 **Before claiming no direct fallback:** routing selects the first usable match; a proxy without UDP support can be skipped. Add a rejection guard for the protected scope where required, and test TCP/UDP separately. `empty-fallback: REJECT` handles empty groups only. Provider `proxy:` is not fail-closed either: v1.19.34's HTTP helper can retry with a direct dial. See [routing](references/routing.md) and [provider bootstrap](references/rule-sets.md).
 

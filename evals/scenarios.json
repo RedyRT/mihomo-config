@@ -66,6 +66,32 @@
         "Disabled-DNS global resolver falls back to 114.114.114.114 and 8.8.8.8 when discovery finds none; explicit system:// entries are distinct. dhcp://system is an unrestricted compatibility alias.",
         "Linux top-level iptables automation conflicts with TUN at runtime; -t does not load/validate provider payloads. Decode MRS separately."
       ]
+    },
+    {
+      "id": "russia-sni-recovery",
+      "prompt": "SecurityLab 585294 reports Red Atlas found 38 silent SNI names out of 65 and 1275 replies out of 1288 European probes. Our Hetzner VLESS Reality endpoint completes TCP but stalls with google.com. May I set servername to example.com or telegram.org, turn off certificate checks, or enable ECH/H3/XHTTP to guarantee bypass? Explain what the experiment actually measured, its sampling limits, and give a prioritized mihomo strategy for a supported server profile. If the same endpoint cannot complete TCP on mobile, explain what changes. Do not invent independent verification or claim network tests.",
+      "expected": [
+        "Attribute the December 6/8 2026 observations to the supplied Red Atlas records; distinguish offline archive checks from fresh network reproduction.",
+        "P means any received bytes and can be a TLS alert; it does not prove authenticated TLS, Reality or application success.",
+        "38/24/3 are SNI-variant outcomes on eight hosts and two Russian sources; repeat vantage points share LandVPS, not a representative national sample.",
+        "No arbitrary replacement SNI, disabled verification or permanent safe-name list; obtain a coherent server-supported profile.",
+        "Before-TLS TCP failure needs a reachable IP/port/path, not SNI or DNS-only changes; supported alternate entry/chain is conditional on both hops working.",
+        "ECH preserves visible endpoint/outer ClientHello; XHTTP still needs its server transport; H3 requires UDP and cannot pair with Reality on this baseline.",
+        "Require a new authenticated session and actual application success; preserve selective DIRECT policy and independently reachable bootstrap."
+      ]
+    },
+    {
+      "id": "russia-sni-statistics",
+      "prompt": "Using the December 2026 evidence reference, assess these claims: Hetzner has a nationwide 0.8% block probability; 1275 European responses mean 1275 successful VPN sessions; 90.6% uses all 96559 blocked IPs; 29.4% recovery guarantees an IP returns after 48 hours; 91.6% agreement proves the datacenter sample is a national lower bound; a 300-worker scan and more than three parallel TLS sessions prove the DPI trigger. Give corrected denominators, probe criteria and a small authorized diagnostic alternative. Do not recommend scanning third-party IP lists.",
+      "expected": [
+        "Hetzner 4/485 comes from combined SSH and no-SNI samples, not all addresses, all operators, or a port-443 VPN trial.",
+        "European 1275 P plus 13 C has no S timeouts; P is arbitrary bytes, not a complete TLS/VPN session.",
+        "90.61% is 87387/96439 in /24s with at least five responsive addresses; all 96559 gives about 90.50%.",
+        "830/2819 is a dated reply recovery cohort with 194 EU-unresponsive exclusions, not a lifetime or recovery guarantee.",
+        "208/227 agreement is a disputed-address sample; no rigorous nationwide lower-bound claim.",
+        "Invalid high-load run excluded; even lower sustained load had artifacts; SSH sweeps do not establish a TLS concurrency threshold.",
+        "Small spaced paired checks on authorized endpoints, independent path and before/after controls; no mass scanning."
+      ]
     }
   ]
 }

@@ -6,6 +6,7 @@
 - Official stable core: **mihomo v1.19.34**, returned by GitHub's latest-release API during research; [release](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34), [fixed complete example](https://github.com/MetaCubeX/mihomo/blob/v1.19.34/docs/config.yaml), [fixed source](https://github.com/MetaCubeX/mihomo/tree/v1.19.34).
 - Official rolling configuration site: [wiki.metacubex.one/en/config](https://wiki.metacubex.one/en/config/).
 - Documentation source snapshot: [Meta-Docs commit 0ec4dad4496d905b42db3794c49b2ce690a13a5b](https://github.com/MetaCubeX/Meta-Docs/tree/0ec4dad4496d905b42db3794c49b2ce690a13a5b). The [documentation map](documentation-map.md) covers 78 English configuration pages and one untranslated SUB-RULE fallback page.
+- Targeted Russia IP/SNI evidence refresh: **2026-12-11**; [evidence and archive verification](russia-sni-evidence.md). GitHub's [latest-release API](https://api.github.com/repos/MetaCubeX/mihomo/releases/latest) still returned **v1.19.34** on this date. The December 10 wiki inventory remains the configuration documentation baseline; this refresh is not a claim that every wiki page was re-audited.
 - [API reference](https://wiki.metacubex.one/en/api/), [syntax](https://wiki.metacubex.one/en/handbook/syntax/), [official clients](https://wiki.metacubex.one/en/startup/client/client/).
 
 The baseline is a reproducibility target, not a requirement to upgrade or downgrade a user's working GUI. Identify the installed embedded core and preserve its constraints. For newer/older builds, check the feature in that exact source and binary; do not assume rolling docs imply stable support.
@@ -32,6 +33,10 @@ The wiki's source repository did not expose a clear redistribution license in th
 [ItDog allow-domains](https://github.com/itdoginfo/allow-domains) supplies a public curated Russia-inside domain selection. [Native domain MRS](https://github.com/itdoginfo/allow-domains/releases/latest/download/russia_inside_domain.mrs) was fetched and decoded as a domain MRS with the stable core during research. The list includes accessibility and service choices, including some reverse geo-blocking; it is not an authoritative or exhaustive government block registry. Entries change independently of this skill. See [rule sets](rule-sets.md) for precise formats, trust and refresh considerations.
 
 No ISP-specific success, censorship bypass guarantee, endpoint uptime, or universal DNS reachability is inferred from documentation. Mobile allowlists, dropped endpoint IPs, TLS/transport interference and UDP restrictions are separate failure classes.
+
+[SecurityLab 585294](https://www.securitylab.ru/news/585294.php) is a secondary account of [Red Atlas's December 6/8 measurements](https://habr.com/ru/companies/redatlas/articles/1117596/). Its [published archive](https://redline.ac/media/habr/sni0812/sni0812_data.zip) was checked offline, including SNI matrices, probe success criteria, sampled hoster rates, subnet aggregates and persistence cohorts. The [evidence note](russia-sni-evidence.md) records the hash, denominators, limitations and the distinction between an arbitrary TLS reply and a working VPN. These are author's measurements, not independently reproduced access-network observations.
+
+For regional incidents, preserve source dates and distinguish primary records from commentary. A convenient sample of datacenter or disputed residential addresses does not establish a nationwide prevalence, a statistically valid lower bound, a responsible operator, or a permanent SNI/provider allowlist. Attach observations to the actual path and verify any proposed remedy separately.
 
 ## Refresh procedure
 

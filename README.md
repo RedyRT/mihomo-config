@@ -25,6 +25,7 @@ Example requests:
 - [Protocols](references/protocols.md), [TLS, Reality, ECH, and XHTTP](references/transports-tls.md), [node conversion](references/node-conversion.md), and [listeners](references/listeners.md).
 - [Routing](references/routing.md), [groups and subscriptions](references/providers-groups.md), and [rule providers and MRS](references/rule-sets.md).
 - [Russia-specific troubleshooting](references/russia-dpi.md), [migration](references/migration.md), [CLI and API diagnostics](references/cookbook.md), and [configuration workflow](references/workflow.md).
+- [December 2026 IP/SNI evidence](references/russia-sni-evidence.md): checked archive statistics, measurement limits, and links to the conditional recovery strategy.
 - [Sources and verification scope](references/sources.md), including source licenses and update policy.
 
 The skill and references are in English. The assistant responds in the user's language.
@@ -34,6 +35,8 @@ The skill and references are in English. The assistant responds in the user's la
 The default policy sends selected domains through a proxy and leaves unmatched traffic `DIRECT`. The examples use ItDog Russia Inside, a curated list whose MRS format has been verified. It is not a comprehensive blocklist. China-specific routing presets, AliDNS, DNSPod, and geography-based DNS fallback are not defaults.
 
 Full-tunnel routing is documented separately. Selective routing does not conceal all traffic or guarantee access on mobile networks that use allowlists. The skill does not recommend disabling TLS verification, blocking QUIC globally, or excluding banking apps by default.
+
+The Russia guidance was updated on December 11, 2026 after checking the Red Atlas data behind SecurityLab's SNI-filtering report. It distinguishes TCP reachability, a TLS response, authenticated proxy negotiation and application success. Recovery choices depend on the failure stage; the skill does not maintain a list of supposedly safe SNI names or promise that ECH, Reality or XHTTP defeats every filter. The official stable core remained v1.19.34 at this check.
 
 Remnawave and Xray/Caddy server configuration are out of scope. The listener reference covers mihomo's own inbound protocols and their security constraints.
 
