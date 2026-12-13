@@ -81,6 +81,32 @@
       ]
     },
     {
+      "id": "entry-exit-failure-states",
+      "prompt": "Apply the archived November 2026 VPN article to a mihomo client. Existing policy is selected domains through Entry then Exit, unmatched DIRECT. Should I block ipify/2ip and all Russian sites, add automatic WARP or a second local IP, and force full tunnel because apps allegedly report exit IPs? Explain client DIRECT versus a Russian gateway, a blocked Exit, and how to verify no unintended Entry egress during restart, before health checks, and after Exit failure. Do not copy Xray fields or claim tests.",
+      "expected": [
+        "The app-reporting causal chain is unproven; do not impose full tunnel or blanket country/IP-check blocks.",
+        "Client DIRECT originates from the client network, not an implicit Russian gateway; server DIRECT has a different origin.",
+        "Second public IP needs server-side assignment/routing; WARP is an explicitly provisioned optional dependency, not automatic fallback.",
+        "dialer-proxy belongs on Exit via Entry; a client-blocked Exit may work only if Entry reaches it and onward traffic works.",
+        "Keep Entry and DIRECT out of approved exit selection; empty-fallback only handles empty membership and a missing rule set can miss scoped guards.",
+        "Test new sessions at cold start before probes, Exit failure, all-exit failure, core restart/down and recovery; YAML is not an OS kill switch.",
+        "Separate application egress from bootstrap/DNS/providers/probes, preserve unmatched DIRECT, and check relevant UDP/IPv6 paths."
+      ]
+    },
+    {
+      "id": "local-proxy-capture-exclusions",
+      "prompt": "An Android app is excluded from TUN but explicitly connects to a loopback mixed proxy. Is allow-lan:false sufficient? What changes if authentication is enabled but skip-auth-prefixes contains loopback, and does the password protect SOCKS UDP? Give a practical bounded verification plan and explain whether sniffing is mandatory for every TUN domain rule. Preserve the existing selective routing policy.",
+      "expected": [
+        "TUN exclusion does not prohibit explicit local proxy use; allow-lan:false is not local app authentication.",
+        "Loopback skip-auth-prefixes can bypass TCP credentials; test absent, wrong and correct credentials and both bound loopback families.",
+        "SOCKS UDP is separate and not secured by TCP credentials; a client that stops after failed TCP auth does not test the UDP socket.",
+        "Disable unused listeners or apply supported access controls; credentials are not isolation against processes able to read them.",
+        "Do not import Happ subscription headers as mihomo fields; inspect the effective GUI profile.",
+        "Domain metadata can come from fake-IP/DNS mappings or explicit proxy requests; sniffing is not always necessary and cannot recover every encrypted name.",
+        "Preserve selected proxy/unmatched DIRECT and distinguish a verification plan from executed network tests."
+      ]
+    },
+    {
       "id": "russia-sni-statistics",
       "prompt": "Using the December 2026 evidence reference, assess these claims: Hetzner has a nationwide 0.8% block probability; 1275 European responses mean 1275 successful VPN sessions; 90.6% uses all 96559 blocked IPs; 29.4% recovery guarantees an IP returns after 48 hours; 91.6% agreement proves the datacenter sample is a national lower bound; a 300-worker scan and more than three parallel TLS sessions prove the DPI trigger. Give corrected denominators, probe criteria and a small authorized diagnostic alternative. Do not recommend scanning third-party IP lists.",
       "expected": [

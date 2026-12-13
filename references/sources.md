@@ -38,6 +38,10 @@ No ISP-specific success, censorship bypass guarantee, endpoint uptime, or univer
 
 For regional incidents, preserve source dates and distinguish primary records from commentary. A convenient sample of datacenter or disputed residential addresses does not establish a nationwide prevalence, a statistically valid lower bound, a responsible operator, or a permanent SNI/provider allowlist. Attach observations to the actual path and verify any proposed remedy separately.
 
+### Archived November architecture advice
+
+The [November 8 archive of mureevms's November 7 VPN article](https://web.archive.org/web/20261108060346/https://habr.com/ru/articles/1103460/) was reviewed on **2026-12-13**. It is an anecdotal four-server case report, not independent evidence that applications caused address blocking or that particular transports, concurrency thresholds or topologies guarantee survival. Adopt the useful threat-model questions and failure-state checks in [Russia architecture guidance](russia-dpi.md#architectural-safeguards-from-the-november-case-report) and [local proxy access](network-modes.md#local-applications-can-bypass-capture-exclusions-through-a-proxy-port), without copying server-side Xray configuration or changing the default selective policy. This targeted review does not change the pinned core/wiki baseline.
+
 ## Refresh procedure
 
 1. Record new stable tag and actual app/core targets; inspect release notes.

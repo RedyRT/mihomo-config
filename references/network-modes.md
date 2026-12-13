@@ -30,6 +30,21 @@ SOCKS UDP is a separate exposure: in v1.19.34 its packet listener does not use T
 
 Do not bind DNS `0.0.0.0:53`, public proxy ports or controller `0.0.0.0:9090` without a stated reason and access controls. Router DNS sharing also requires preserving local DHCP/search-domain resolution.
 
+### Local applications can bypass capture exclusions through a proxy port
+
+An app excluded from TUN can still explicitly connect to a reachable local HTTP/SOCKS proxy. `allow-lan: false` limits LAN access to global proxy ports; it does not authenticate local applications. Exclusion from transparent capture is not a prohibition on using another inbound. Traffic entering that proxy is evaluated using its inbound configuration and the core's effective routing mode.
+
+If restricting local use is required:
+
+- Disable unused proxy listeners where the client permits it. Keep any GUI-required management channel separate from proxy ports.
+- For retained HTTP/SOCKS TCP access, configure credentials and verify the actual GUI-generated profile. Do not leave a loopback `skip-auth-prefixes` exemption while claiming all local clients must authenticate.
+- Check `127.0.0.1` and `::1` independently where bound. Explicit named listeners have their own bind and authentication settings.
+- Do not treat credentials as application isolation: processes able to read the same configuration may obtain them. Stronger isolation requires platform-supported access controls.
+- Assess SOCKS UDP independently; TCP credentials do not authenticate the UDP socket on this baseline. Disable it on supported named listeners or restrict it through an appropriate OS boundary if needed.
+- Do not import Happ subscription headers such as `socks-auth-mode` or `http-auth-mode` as mihomo YAML fields. GUI-specific controls require that client's documentation.
+
+In an authorized local test, retain the app's TUN exclusion and attempt an explicit proxy request. For TCP, compare absent, incorrect and correct credentials, with applicable auth bypasses removed. Check matched policy for one selected and one deliberately direct destination. A SOCKS client refusing to send UDP after failed TCP authentication does **not** prove that the UDP socket is protected. Report untested UDP and address families separately.
+
 ## TUN key reference
 
 | Field | Meaning / constraint |

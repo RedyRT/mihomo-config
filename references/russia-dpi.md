@@ -55,6 +55,47 @@ For availability, retain at least one independently tested alternative profile w
 
 A candidate passes only after a **new authenticated session** and a representative application request succeed on the affected network. Recheck a deliberately direct destination under selective routing. If protected traffic must never fall back directly, use the existing scoped rejection guards and test a failed entry/exit, DNS, IPv4/IPv6 and TCP/UDP. Record the observed scope and time, keep a rollback profile, and report untested paths rather than promising permanent access.
 
+## Architectural safeguards from the November case report
+
+The [archived November 7 article](https://web.archive.org/web/20261108060346/https://habr.com/ru/articles/1103460/) describes four servers and a short period of operation after redesign. Reviewed here on **2026-12-13** as an operational case report, not a measured nationwide rule. The proposed chain "an app reports the exit IP, then the entry is blocked" is not demonstrated. Different blocking dates do not exclude DPI. Neither mandatory self-steal/XHTTP nor a universal three-handshake threshold follows from this report; retain the [December evidence limits](russia-sni-evidence.md).
+
+### Define whose address each connection exposes
+
+Before proposing a cascade, identify where each mihomo instance runs and distinguish:
+
+- **Client DIRECT:** a direct outbound from that client process, subject to its OS routes/NAT. It does not mean "use the Russian gateway." On a server-side instance, DIRECT instead originates from that server's network.
+- **Protected application egress:** the exit selected for the protected scope. If hiding Entry from destination servers is the goal, every connection in that scope must leave through an approved Exit, regardless of the destination's country.
+- **Service traffic:** Entry/Exit tunnel setup, node DNS bootstrap, destination DNS, provider downloads, health probes and management. Record the route and expected source for each separately. Explicit bootstrap exceptions are not a blanket permission for application fallback.
+
+An app's own backend can observe the public source address of its connection. Blocking or specially routing only ipify/2ip does not hide that address; blanket blocking Russian destinations does not solve exposure through other destinations. Use ordinary, representative requests to verify egress instead of making IP-check sites an exception. Shared accounts or identifiers can correlate direct and proxied sessions; a full tunnel may reduce address differences but does not prevent application tracking or prove anonymity. Preserve selective routing unless the user chooses a different privacy policy.
+
+### Choose a topology without importing server-side assumptions
+
+| Option | Useful when | Constraints |
+|---|---|---|
+| Separate Entry and Exit | A reachable Entry can reach the required Exit, or destination-visible egress must differ from Entry | Configure and test both hops. Entry remains visible to the access network. An Exit blocked from the client's network is usable only if Entry can still reach it and its onward traffic works. |
+| Second public egress IP on one server | The server operator controls address assignment and source routing | This requires actual server networking and egress binding. A client-side `interface-name`, another private address, or a copied Xray `sendThrough` is not an equivalent setup. The addresses still share host/provider failure risks. |
+| WARP or another third-party exit | The user has provisioned and authorized a compatible service/profile | Treat it as an additional operator, dependency and failure domain. Verify reachability, terms, credentials, DNS and UDP support; do not assume perpetual free access, automatic registration, or an available fallback from an arbitrary location. |
+| Explicit regional gateway | Particular services require that gateway's egress location | Select a real gateway outbound. Client `DIRECT` is not a country selector. Put an explicit blocked-service proxy rule above an overlapping broad regional direct rule; do not introduce blanket RU rules by default. |
+
+Do not copy Xray `observatory`, `routing.balancers`, `fallbackTag`, `freedom`, `blackhole`, `sendThrough` or `domainStrategy: IPOnDemand` into mihomo. Re-establish the intended behavior with supported groups, rules and outbounds; server egress binding remains a separate deployment task. Sniffing is not universally required: names can come from fake-IP mappings, DNS mappings or explicit proxy requests. Diagnose missing name metadata before enabling destination overrides; encrypted or absent names cannot always be recovered.
+
+### Verify failure states, not just the working chain
+
+For protected traffic that must exit only through approved exits, keep Entry and DIRECT out of the selectable exit group and review the **effective** persisted selection, GUI mode and overrides. `empty-fallback: REJECT` addresses empty membership, not every unhealthy-member or startup state. Scoped reject rules catch skipped matches but cannot protect a domain missing from an unloaded rule set. If required policy data is unavailable, hold protected traffic until it is loaded or use a reviewed independent policy; do not assume a missing list fails closed.
+
+Use a controlled destination that records source addresses, plus client/Entry logs where authorized. Entry dialing Exit is expected; Entry connecting directly to the protected destination is not. Keep tests small and do not interrupt a shared production gateway without permission.
+
+| Test state | Required observation for an exit-only protected scope |
+|---|---|
+| Cold start or reload, before provider/group health checks finish | New requests either use an approved Exit or fail. No transient client DIRECT or Entry egress. Check required policy availability and effective selection. |
+| Exit unreachable while Entry still works | New protected requests fail unless another approved Exit succeeds. Test a new session, not a cached connection. |
+| All exits unavailable or provider membership empty | No fallback to Entry or DIRECT, including after a mode/selection restore. |
+| Core stopped or restarted | Verify whether OS routes allow direct escape while capture is absent. YAML alone cannot enforce an OS kill switch; use separately authorized OS enforcement or keep protected apps offline during that window. |
+| Recovery | New requests resume through the intended Exit. Under selective policy, intentionally unmatched requests still use the agreed direct path. |
+
+Repeat the relevant cases for TCP, required UDP and each enabled address family; inspect DNS and provider/probe traffic separately. Test both a fresh hostname query and a cached destination. Keep recovery access and a rollback profile. Do not claim these failure states were tested merely because `mihomo -t` or a group delay probe succeeds.
+
 ## Entry/exit separation
 
 A proxy group selects a member; it does not create multiple hops. To implement `client → Entry → Exit → destination`, define both outbounds, put `dialer-proxy: Entry` **on `Exit`**, and route protected destinations to `Exit` (or to a group that selects only authorized exit nodes). The `Exit` definition keeps its own server address, port and identity; `dialer-proxy` changes who dials that server. A provider can apply the same setting through `override.dialer-proxy`. Do not let `Entry` resolve through a member that itself depends on `Exit`. Verify bootstrap DNS independence, Entry-to-Exit reachability, and the UDP capability the carrier and target traffic need. The selected destination should observe the exit's egress IP, not the entry's.
