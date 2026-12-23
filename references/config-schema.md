@@ -1,6 +1,6 @@
 # Global configuration and YAML reference
 
-This is a field-oriented companion to the [complete documentation map](documentation-map.md), not a claim that every rolling-doc field exists in every GUI. Baseline: official v1.19.34. Sources: [general configuration](https://wiki.metacubex.one/en/config/general/), [syntax](https://wiki.metacubex.one/en/handbook/syntax/), [pinned example](https://github.com/MetaCubeX/mihomo/blob/v1.19.34/docs/config.yaml).
+This is a field-oriented companion to the [complete documentation map](documentation-map.md), not a claim that every rolling-doc field exists in every GUI. Baseline: official v1.19.35. Sources: [general configuration](https://wiki.metacubex.one/en/config/general/), [syntax](https://wiki.metacubex.one/en/handbook/syntax/), [pinned example](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/docs/config.yaml).
 
 ## YAML structure
 
@@ -42,19 +42,19 @@ Use top-level `proxies`, `proxy-groups`, `proxy-providers`, `rule-providers`, `r
 | `secret` | HTTP API bearer secret, distinct from proxy credentials |
 | `external-controller-cors.allow-origins` | Explicit browser origin allowlist; not authorization |
 | `external-controller-cors.allow-private-network` | Browser private-network CORS behavior; not a firewall |
-| `external-controller-tls` | HTTPS API address; configure top-level TLS certificate/private key. HTTP and HTTPS listeners are independent in v1.19.34: leave `external-controller` unset for HTTPS-only use. |
+| `external-controller-tls` | HTTPS API address; configure top-level TLS certificate/private key. HTTP and HTTPS listeners are independent in v1.19.35: leave `external-controller` unset for HTTPS-only use. |
 | `external-controller-routing-mark` | Linux listening-socket mark |
 | `external-controller-unix` | Unix socket, **does not validate secret**; secure filesystem permissions |
 | `external-controller-pipe` | Windows named pipe, **does not validate secret**; secure ACLs |
 | `external-doh-server` | Expose DoH on API port/path, **does not validate API secret** |
-| `external-ui` | Local static dashboard directory under `/ui` |
+| `external-ui` | Static dashboard directory under `/ui`, served without API bearer authentication. Never point it at configs, credentials or subscriptions. |
 | `external-ui-name`, `external-ui-url` | Dashboard update subdirectory/source; trust the downloaded code |
 
 No controller is enabled in the example templates. When requested, bind loopback, generate a unique strong secret locally, and avoid returning it in diagnostic logs. Use an authenticated secure tunnel for remote management rather than exposing cleartext API to the internet. TLS alone does not provide authorization.
 
-Top-level `tls.certificate`, `tls.private-key`, `tls.ech-key` belong to controller HTTPS configuration. PEM content or supported file paths can be used; local TLS files support reload from v1.19.18. For controller mTLS, v1.19.34 also accepts `tls.client-auth-type` and `tls.client-auth-cert`; use `require-and-verify` with trusted client CA data when verified client authentication is required. They are **not** per-proxy `tls`, `reality-opts` or listener TLS settings.
+Top-level `tls.certificate`, `tls.private-key`, `tls.ech-key` belong to controller HTTPS configuration. PEM content or supported file paths can be used; local TLS files support reload from v1.19.18. For controller mTLS, v1.19.35 also accepts `tls.client-auth-type` and `tls.client-auth-cert`; use `require-and-verify` with trusted client CA data when verified client authentication is required. They are **not** per-proxy `tls`, `reality-opts` or listener TLS settings.
 
-In v1.19.34, enabling debug logging mounts `/debug` outside bearer authentication. A strong `secret` does not protect profiles or the debug GC action. Restrict controller reachability or independently block `/debug` before enabling debug on a shared controller. `/configs` is also sensitive: shortcut server settings may include tokens, passwords or inline private keys; extract and redact only necessary fields.
+In v1.19.35, enabling debug logging mounts `/debug` outside bearer authentication. A strong `secret` does not protect profiles or the debug GC action. Restrict controller reachability or independently block `/debug` before enabling debug on a shared controller. `/configs` is also sensitive: shortcut server settings may include tokens, passwords or inline private keys; extract and redact only necessary fields.
 
 `external-ui` and other resource paths outside `-d` may require `SAFE_PATHS`, with OS PATH separators (`;` Windows, `:` Unix). Scope it to the exact required directory, not the whole disk. Review effective startup flags: `-secret`, `-ext-ctl*`, `-ext-ui` and GUI overlays can override YAML.
 
@@ -97,7 +97,9 @@ Source: [NTP](https://wiki.metacubex.one/en/config/ntp/).
 
 ```yaml
 tunnels:
-  - network: [tcp, udp]
+  - network:
+      - tcp
+      - udp
     address: 127.0.0.1:6553
     target: 1.1.1.1:53
     proxy: PROXY

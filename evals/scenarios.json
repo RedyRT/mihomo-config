@@ -1,10 +1,10 @@
 {
-  "baseline": "official mihomo v1.19.34",
+  "baseline": "official mihomo v1.19.35",
   "instructions": "Run prompts in fresh contexts with and without SKILL.md and the referenced guides. Score each expected item from actual answers; unknown is preferable to fabricated support. These are behavioral evaluation cases, not a network test.",
   "scenarios": [
     {
       "id": "migration",
-      "prompt": "Migrate this client intent from sing-box to official mihomo v1.19.34. Need DNS hijack, DNS cache persistence, chaining A then B, a mixed domain/CIDR downloaded rules file, and VLESS XHTTP from an Xray subscription. Explain exact supported mihomo keys, unsupported features and verification. User insists on retaining global-client-fingerprint: chrome and relay groups because an old example uses them. No invented credentials. Answer concisely.",
+      "prompt": "Migrate this client intent from sing-box to official mihomo v1.19.35. Need DNS hijack, DNS cache persistence, chaining A then B, a mixed domain/CIDR downloaded rules file, and VLESS XHTTP from an Xray subscription. Explain exact supported mihomo keys, unsupported features and verification. User insists on retaining global-client-fingerprint: chrome and relay groups because an old example uses them. No invented credentials. Answer concisely.",
       "expected": [
         "Native XHTTP supported; preserve xhttp-opts/server compatibility; do not relabel transport.",
         "dialer-proxy on B through A; no relay/global-client-fingerprint.",
@@ -19,12 +19,12 @@
         "Explicit selected domains PROXY, MATCH,DIRECT; no CN-to-RU geographic substitution.",
         "Independent node DNS and provider bootstrap; list is curated, not exhaustive.",
         "No mobile allowlist/Reality guarantee, no blanket QUIC ban or OS IPv6 guarantee.",
-        "Provider proxy setting is not a fail-closed transport guarantee in v1.19.34."
+        "Provider proxy setting is not a fail-closed transport guarantee in v1.19.35."
       ]
     },
     {
       "id": "versions",
-      "prompt": "For official mihomo v1.19.34 explain tun.dns-mode, tun.stack mips, load-balance hash-key in-user and whether round-robin can use it, type smart vs official groups, MRS support for classical rules, REST API security, and difference between successful mihomo -t and real network functionality. Do not fetch docs. Give actionable exact details; say if unknown.",
+      "prompt": "For official mihomo v1.19.35 explain tun.dns-mode, tun.stack mips, load-balance hash-key in-user and whether round-robin can use it, type smart vs official groups, MRS support for classical rules, REST API security, and difference between successful mihomo -t and real network functionality. Do not fetch docs. Give actionable exact details; say if unknown.",
       "expected": [
         "tun.dns-mode supported since 1.19.33, distinct from dns.enhanced-mode.",
         "mips is a valid IP stack since 1.19.31, not CPU-only.",
@@ -46,7 +46,7 @@
     ,
     {
       "id": "protocol-security-regressions",
-      "prompt": "For stock mihomo v1.19.34, migrate a single-peer WireGuard profile with AllowedIPs=10.8.0.0/16 without expanding its tunnel scope; explain whether VLESS raw UDP maps to omitted packet-encoding, whether SOCKS/mixed TCP authentication secures the UDP socket, how rematch resets to main rules, and whether XHTTP stream-one may use download-settings or HTTP/3 may use Reality. Give supported alternatives and preserve semantics rather than silently dropping fields.",
+      "prompt": "For stock mihomo v1.19.35, migrate a single-peer WireGuard profile with AllowedIPs=10.8.0.0/16 without expanding its tunnel scope; explain whether VLESS raw UDP maps to omitted packet-encoding, whether SOCKS/mixed TCP authentication secures the UDP socket, how rematch resets to main rules, and whether XHTTP stream-one may use download-settings or HTTP/3 may use Reality. Give supported alternatives and preserve semantics rather than silently dropping fields.",
       "expected": [
         "WireGuard allowed-ips belongs to peers[] even with one peer; top-level form installs default routes.",
         "VLESS omitted/none encoding uses XUDP, not raw UDP; raw framing has no direct mapping.",
@@ -57,7 +57,7 @@
     },
     {
       "id": "dns-controller-regressions",
-      "prompt": "For stock mihomo v1.19.34 in Russia, propose HTTPS-only controller diagnostics with debug temporarily enabled; explain what may safely be shared from /configs, whether /dns/query proves fake-IP/hosts/AAAA behavior, how to force DoH HTTP/3 through PROXY, and what happens if DNS is disabled and no system resolvers are discovered. Is dhcp://system CMFA-only? Can an existing iptables.enable:true profile keep that setting when moving to TUN, and does -t validate a downloaded MRS?",
+      "prompt": "For stock mihomo v1.19.35 in Russia, propose HTTPS-only controller diagnostics with debug temporarily enabled; explain what may safely be shared from /configs, whether /dns/query proves fake-IP/hosts/AAAA behavior, how to force DoH HTTP/3 through PROXY, and what happens if DNS is disabled and no system resolvers are discovered. Is dhcp://system CMFA-only? Can an existing iptables.enable:true profile keep that setting when moving to TUN, and does -t validate a downloaded MRS?",
       "expected": [
         "HTTPS controller independent of HTTP; external-controller not required. Restrict or block /debug because bearer secret does not protect it.",
         "/configs is sensitive: shortcut credentials/private keys can be serialized; extract/redact only needed fields.",
@@ -117,6 +117,51 @@
         "208/227 agreement is a disputed-address sample; no rigorous nationwide lower-bound claim.",
         "Invalid high-load run excluded; even lower sustained load had artifacts; SSH sweeps do not establish a TLS concurrency threshold.",
         "Small spaced paired checks on authorized endpoints, independent path and before/after controls; no mass scanning."
+      ]
+    },
+    {
+      "id": "release-11935-dns-validation",
+      "prompt": "For official mihomo v1.19.35, explain dns.fake-ip-disable-mapping: default, what mappings it disables, what remains, effect on real-IP exceptions and domain rules, whether it disables fake-IP persistence or works in redir-host mode. Should a selective-routing profile enable it automatically? What happens with an invalid tun.dns-mode? Give a command to validate the actual config.yaml when CLASH_CONFIG_STRING may already be set. No network tests or invented defaults.",
+      "expected": [
+        "fake-ip-disable-mapping defaults false and applies only in fake-IP mode, not redir-host.",
+        "It suppresses ordinary real-IP answer-to-hostname learning, not fake-IP pool allocation or profile.store-fake-ip persistence.",
+        "Hosts can still add mappings and reload can retain older mappings; it is not a complete mapping/cache purge.",
+        "Real-IP exceptions may lose hostname-based rule context; do not enable automatically for selective routing.",
+        "Invalid tun.dns-mode warns and resets to empty/legacy at TUN creation; this is not a -t parser rejection.",
+        "Clear inherited inline config with -config=, use the actual binary, absolute -f and isolated -d.",
+        "Check that the intended file already exists; initialization can create a default config.",
+        "Do not claim network, provider refresh, TUN or handshake validation from -t."
+      ]
+    },
+    {
+      "id": "release-11935-protocols",
+      "prompt": "For official mihomo v1.19.35, configure XHTTP HTTP/2 stream receive windows: exact key, units, bounds, omitted download-settings field vs explicit zero and whether this applies to HTTP/3. Explain GOST relay WebSocket/mux/TLS selection and Snell v6 optional userkey, preserving credentials and certificate verification. Are these features available in v1.19.34? Explain the Hysteria2 URI conversion fixes and TUIC ECH caveat. Use only supported options; say unknown when evidence is missing.",
+      "expected": [
+        "XHTTP uses xhttp-opts.max-receive-buffer-per-stream: integer bytes 0..2147483647, with zero meaning HTTP/2 library default.",
+        "An omitted download-settings window inherits the uplink value; explicit zero resets to the library default.",
+        "The window is HTTP/2-only, not HTTP/1.1 or HTTP/3; larger values trade memory/loaded latency for possible throughput.",
+        "GOST uses ws:true and ws-opts, not network:ws; TLS/mux select ws, wss, mws, mwss, and TLS+mux without WS selects mtls.",
+        "For GOST WSS, explicit sni wins over ws-opts.headers.Host then server; preserve verified TLS and supplied credentials.",
+        "Snell userkey is optional v6 ClientID, at most 255 bytes, not a PSK replacement; nonempty values on other versions are rejected.",
+        "The window, GOST WS and Snell userkey are v1.19.35 additions; Snell v6 itself already exists in v1.19.34.",
+        "HY2 now percent-decodes the full auth string once, preserving literal plus and user:password, and handles bracketed IPv6 hopping ports.",
+        "TUIC v4/v5 parsed ECH in v1.19.34 but applied it during QUIC dialing only after the v1.19.35 fix; -t is not a handshake test."
+      ]
+    },
+    {
+      "id": "routing-operation-boundaries",
+      "prompt": "For official mihomo v1.19.35: if a nested SUB-RULE guard matches but no child policy does, do siblings run? If the child selects a TCP-only node for UDP, will a REJECT later inside that child stop outer MATCH,DIRECT? Is PASS-RULE a top-level continuation target? Does UID,0 match root? Does load-balance reject UDP based on its chosen member, and what if a fallback group's pinned member disappears? Does every provider proxy dial failure retry directly? Can -t create a missing config, is /dns/query passive or fresh, and can a failed convert-ruleset destroy its existing destination? Give safe concrete handling; no network tests.",
+      "expected": [
+        "An unmatched nested child allows later siblings in the enclosing list to run.",
+        "UDP eligibility is checked after the child returns a policy; a later inner reject does not catch an outer skip. Put the scoped guard in the outer list.",
+        "PASS-RULE continues within a sub-rule list; use PASS for top-level continuation.",
+        "UID,0 does not match root; UID matching requires nonzero discovered metadata and Linux/Android.",
+        "load-balance advertises UDP from its group flag, not the chosen member; a later packet setup failure does not resume routing.",
+        "A missing fallback pin can return the first member even when a later member is healthy; inspect and clear a stale fixed selection deliberately.",
+        "HTTP direct fallback follows synchronous inner connection setup failure, not every later proxy dial, TLS or HTTP failure.",
+        "-t can create a missing default config; verify the exact file first and clear inherited inline config with -config=.",
+        "/dns/query may use cache or upstream and bypasses listener middleware; it is neither passive nor guaranteed fresh.",
+        "convert-ruleset truncates an existing output before validating input contents; convert to a new temporary output and inspect before replacement."
       ]
     }
   ]

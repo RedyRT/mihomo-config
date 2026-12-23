@@ -4,7 +4,9 @@ English · [Русский](README.ru.md)
 
 An AI assistant skill for writing, editing, migrating, and troubleshooting **mihomo / Clash.Meta** configurations. Its structure follows `singbox-config`; syntax and compatibility are checked against mihomo itself.
 
-The baseline is **official mihomo v1.19.34**. The documentation was reviewed on December 10, 2026. If you use a GUI, check its bundled core version before relying on version-specific options.
+The baseline is **official mihomo v1.19.35**. The documentation was reviewed on December 23, 2026. If you use a GUI, check its bundled core version before relying on version-specific options.
+
+The v1.19.35 update covers fake-IP real-address mapping control, XHTTP HTTP/2 receive windows, GOST relay WebSocket, Snell v6 `userkey`, Hysteria2 URI fixes and TUIC ECH wiring. Version boundaries and parser-versus-runtime limits remain explicit. File-validation commands clear inherited `CLASH_CONFIG_STRING`.
 
 ## Installation
 
@@ -69,9 +71,9 @@ $env:MIHOMO_TEST_BINARY = 'C:\tools\mihomo.exe'
 python -m unittest discover -s evals -p 'test_*.py'
 ```
 
-The validator checks frontmatter, local links, duplicate YAML keys, group and provider references, rule provider formats, and template invariants. It checks that selected domains target the proxy and that each template uses its advertised capture mode.
+The validator checks frontmatter, local links, duplicate YAML keys, block-style YAML examples, group and provider references, rule provider formats, and template invariants. It checks that selected domains target the proxy and that each template uses its advertised capture mode.
 
-`--mihomo` requires v1.19.34 and runs `-t` in separate temporary directories. It prevents `CLASH_CONFIG_STRING` from overriding the tested profile, and does not start TUN or change the system proxy. Pass a downloaded `russia_inside_domain.mrs` with `--rules-cache` to verify separately that the file decodes as a nonempty domain MRS; `-t` does not inspect that payload.
+`--mihomo` requires v1.19.35 and runs `-t` in separate temporary directories. It prevents `CLASH_CONFIG_STRING` from overriding the tested profile, and does not start TUN or change the system proxy. Pass a downloaded `russia_inside_domain.mrs` with `--rules-cache` to verify separately that the file decodes as a nonempty domain MRS; `-t` does not inspect that payload.
 
 `MIHOMO_TEST_BINARY` enables two integration tests: one checks that an inherited config cannot replace the test input, and the other checks rejection of empty, invalid, or incorrectly typed MRS files. Without the variable, those tests are skipped.
 

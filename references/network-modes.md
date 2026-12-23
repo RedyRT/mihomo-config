@@ -18,7 +18,7 @@ Sources: [ports](https://wiki.metacubex.one/en/config/inbound/port/), [TUN](http
 
 Do not start a system service or change firewall/DHCP settings merely to validate YAML.
 
-**Linux legacy TProxy automation:** the core also has a top-level `iptables` block (`enable`, `inbound-interface`, `bypass`, `dns-redirect`). This is separate from `tun.auto-redirect`. Do not preserve `iptables.enable: true` when enabling TUN: v1.19.34 exits at runtime on that combination even if `-t` passed. The iptables path requires a nonzero `tproxy-port`; `dns-redirect: true` also requires enabled DNS and a valid listener address. Inspect existing firewall ownership and recovery access before changing it. [Tagged runtime checks](https://github.com/MetaCubeX/mihomo/blob/v1.19.34/hub/executor/executor.go).
+**Linux legacy TProxy automation:** the core also has a top-level `iptables` block (`enable`, `inbound-interface`, `bypass`, `dns-redirect`). This is separate from `tun.auto-redirect`. Do not preserve `iptables.enable: true` when enabling TUN: v1.19.35 exits at runtime on that combination even if `-t` passed. The iptables path requires a nonzero `tproxy-port`; `dns-redirect: true` also requires enabled DNS and a valid listener address. Inspect existing firewall ownership and recovery access before changing it. [Tagged runtime checks](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/hub/executor/executor.go).
 
 ## Local and shared ports
 
@@ -26,7 +26,7 @@ Do not start a system service or change firewall/DHCP settings merely to validat
 
 HTTP/SOCKS/mixed `authentication` is distinct from API `secret`. Ordinary local proxy authentication is not transport encryption. Bind explicit protocol listeners to loopback unless remote use is intentional; listener security settings are not necessarily inherited from global proxy ports.
 
-SOCKS UDP is a separate exposure: in v1.19.34 its packet listener does not use TCP username/password or TLS authentication. For shared named `socks`/`mixed` listeners, use `udp: false` unless UDP access is independently restricted. For global proxy ports, verify/block the UDP socket at the firewall rather than assuming `authentication` protects it.
+SOCKS UDP is a separate exposure: in v1.19.35 its packet listener does not use TCP username/password or TLS authentication. For shared named `socks`/`mixed` listeners, use `udp: false` unless UDP access is independently restricted. For global proxy ports, verify/block the UDP socket at the firewall rather than assuming `authentication` protects it.
 
 Do not bind DNS `0.0.0.0:53`, public proxy ports or controller `0.0.0.0:9090` without a stated reason and access controls. Router DNS sharing also requires preserving local DHCP/search-domain resolution.
 
@@ -89,6 +89,8 @@ This is a **fragment**, not a universal deploy command:
 - `native`: set OS DNS to the TUN address.
 - `hijack`: native plus interception of other interfaces' port-53 traffic. Windows requires `strict-route`; Linux requires `auto-redirect`.
 - Empty keeps legacy behavior: with auto-route, Windows/Linux default to hijack; macOS defaults disabled.
+
+In v1.19.35, any other `dns-mode` value logs a warning and resets to empty/legacy behavior when the TUN listener is created. It is not a config-parser rejection and not a supported custom mode. Validate spelling explicitly; a successful `-t` does not exercise OS DNS setup. See the [tagged TUN constructor](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/listener/sing_tun/server.go).
 
 `any:53` defaults to UDP. Add `tcp://any:53` explicitly. OS/version caveats remain: port-53 interception is not arbitrary DoH/DoT interception, and LAN DNS/Android Private DNS require actual testing. On Linux set `auto-redirect: true` when relying on the additional DNS-mode interception; the provided portable examples leave Linux firewall changes to explicit platform adaptation.
 

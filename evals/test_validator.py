@@ -38,6 +38,25 @@ class ValidatorTests(unittest.TestCase):
                 "mixed": {"type": "http", "format": "mrs", "behavior": "classical"}
             }})
 
+    def test_pass_rule_is_a_valid_builtin_policy(self):
+        validator.check_config({
+            "proxy-groups": [{"name": "CONTINUE", "type": "select", "proxies": ["PASS-RULE"]}],
+            "sub-rules": {"branch": ["DOMAIN,example.com,CONTINUE"]},
+            "rules": ["SUB-RULE,(NETWORK,TCP),branch", "MATCH,DIRECT"],
+        })
+
+    def test_generated_examples_reject_flow_collections(self):
+        for text in ("dns:\n  nameserver: [1.1.1.1]\n",
+                     "dns:\n  hosts: {example.com: 192.0.2.1}\n"):
+            with self.subTest(text=text):
+                with self.assertRaisesRegex(ValueError, "block-style YAML"):
+                    validator.check_yaml_style(text)
+
+    def test_block_examples_preserve_scalar_brackets(self):
+        text = 'dns:\n  nameserver:\n    - "https://[::1]/dns-query"\nrules:\n  - DOMAIN-REGEX,^test[0-9]+$,DIRECT\n'
+        validator.check_yaml_style(text)
+        self.assertEqual(validator.load_yaml(text)["dns"]["nameserver"], ["https://[::1]/dns-query"])
+
     def test_missing_group_member_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Missing"):
             validator.check_config({"proxy-groups": [

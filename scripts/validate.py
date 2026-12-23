@@ -17,8 +17,8 @@ from urllib.parse import unquote
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-BASELINE = "1.19.34"
-BUILTINS = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "COMPATIBLE", "GLOBAL"}
+BASELINE = "1.19.35"
+BUILTINS = {"DIRECT", "REJECT", "REJECT-DROP", "PASS", "PASS-RULE", "COMPATIBLE", "GLOBAL"}
 
 
 class UniqueLoader(yaml.SafeLoader):
@@ -128,6 +128,14 @@ def check_config(config):
                 ruleset(parts[1])
 
 
+def check_yaml_style(text: str):
+    """Enforce block collections in generated examples, not arbitrary input YAML."""
+    for token in yaml.scan(text):
+        require(not isinstance(token, (yaml.tokens.FlowMappingStartToken,
+                                       yaml.tokens.FlowSequenceStartToken)),
+                f"use block-style YAML at line {token.start_mark.line + 1}")
+
+
 def check_template(path: Path, config):
     check_config(config)
     require(config.get("allow-lan") is False, f"{path.name}: LAN must stay closed")
@@ -182,6 +190,8 @@ def check_documents(root: Path):
     checked = 0
     for path in root.rglob("*.md"):
         text = path.read_text(encoding="utf-8")
+        for block in re.findall(r"^```ya?ml[^\n]*\n(.*?)^```", text, re.M | re.S):
+            check_yaml_style(block)
         for target in re.findall(r"\]\(([^\s)]+)(?:\s+\"[^\"]*\")?\)", text):
             if re.match(r"(?:[a-z][a-z0-9+.-]*:|#)", target, re.I):
                 continue
@@ -226,7 +236,7 @@ def core_check(binary: str, templates: list[Path], rules_cache: Path | None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--mihomo", help="optional official v1.19.34 binary")
+    parser.add_argument("--mihomo", help=f"optional official v{BASELINE} binary")
     parser.add_argument("--rules-cache", type=Path, help="optional real Russia-inside domain MRS cache")
     args = parser.parse_args()
     try:
@@ -234,7 +244,9 @@ def main():
         templates = sorted((ROOT / "references" / "templates").glob("*.yaml"))
         require(len(templates) == 3, "expected three example templates")
         for path in templates:
-            check_template(path, load_yaml(path.read_text(encoding="utf-8")))
+            text = path.read_text(encoding="utf-8")
+            check_yaml_style(text)
+            check_template(path, load_yaml(text))
             print(f"PASS structure {path.name}")
         print(f"PASS frontmatter and {links} local Markdown links")
         if args.rules_cache:

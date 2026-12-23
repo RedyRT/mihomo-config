@@ -43,7 +43,7 @@ IPv4-only examples set both top-level `ipv6: false` and `dns.ipv6: false`. State
 Use a short factual summary; do not require a second confirmation after an explicit generation request:
 
 ```text
-Core: official mihomo v1.19.34 (or identified embedded version)
+Core: official mihomo v1.19.35 (or identified embedded version)
 Capture: local proxy / TUN / client-managed VPN
 Routing: selected domains PROXY; all other traffic DIRECT
 DNS: redir-host / selective fake-IP; independent node bootstrap
@@ -104,4 +104,4 @@ Expand compact examples from reference material into this format before deliveri
 
 Deliver actual YAML or requested files, changed policy, measured checks and known limits. Do not expose subscription tokens, controller secrets, private keys or unrelated connection metadata in logs/screenshots.
 
-Sources: [configuration](https://wiki.metacubex.one/en/config/), [supported clients](https://wiki.metacubex.one/en/startup/client/client/), [CLI source v1.19.34](https://github.com/MetaCubeX/mihomo/blob/v1.19.34/main.go).
+Sources: [configuration](https://wiki.metacubex.one/en/config/), [supported clients](https://wiki.metacubex.one/en/startup/client/client/), [CLI source v1.19.35](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/main.go).

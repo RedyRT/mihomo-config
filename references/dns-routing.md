@@ -1,6 +1,6 @@
 # DNS, fake-IP and routing
 
-Sources: [DNS fields](https://wiki.metacubex.one/en/config/dns/), [types](https://wiki.metacubex.one/en/config/dns/type/), [hosts](https://wiki.metacubex.one/en/config/dns/hosts/), [resolution flow](https://wiki.metacubex.one/en/config/dns/diagram/), [sniffer](https://wiki.metacubex.one/en/config/sniff/). Baseline: v1.19.34; DNS and route decisions are separate.
+Sources: [DNS fields](https://wiki.metacubex.one/en/config/dns/), [types](https://wiki.metacubex.one/en/config/dns/type/), [hosts](https://wiki.metacubex.one/en/config/dns/hosts/), [resolution flow](https://wiki.metacubex.one/en/config/dns/diagram/), [sniffer](https://wiki.metacubex.one/en/config/sniff/). Baseline: v1.19.35; DNS and route decisions are separate.
 
 ## Resolver roles: do not collapse them
 
@@ -15,7 +15,7 @@ Sources: [DNS fields](https://wiki.metacubex.one/en/config/dns/), [types](https:
 | `direct-nameserver` | Re-resolution for direct outbound | Optional; defaults to ordinary policy/servers when empty |
 | `direct-nameserver-follow-policy` | Lets direct resolver follow domain policy | Default false; matters only when direct-nameserver is configured |
 
-DNS `enable: false` uses the global system resolver. In v1.19.34, if that resolver discovers no system servers, it falls back to **114.114.114.114 and 8.8.8.8**. For an explicit Russia resolver policy keep DNS enabled with deliberate upstreams rather than relying on this fallback. This fallback belongs to the global system resolver; do not assume every explicit `system://` entry has it. `listen` serves both UDP and TCP; bind `127.0.0.1:1053` for local use. Top-level `hosts` is distinct from `dns`; `use-hosts` and `use-system-hosts` default true.
+DNS `enable: false` uses the global system resolver. In v1.19.35, if that resolver discovers no system servers, it falls back to **114.114.114.114 and 8.8.8.8**. For an explicit Russia resolver policy keep DNS enabled with deliberate upstreams rather than relying on this fallback. This fallback belongs to the global system resolver; do not assume every explicit `system://` entry has it. `listen` serves both UDP and TCP; bind `127.0.0.1:1053` for local use. Top-level `hosts` is distinct from `dns`; `use-hosts` and `use-system-hosts` default true.
 
 A secure resolver reachable **through a working proxy** does not bootstrap that proxy. Resolve `edge.example.net` with independent direct DNS or use the supplied endpoint IP while retaining the correct TLS SNI. Avoid `system` when system DNS points back to mihomo.
 
@@ -29,9 +29,12 @@ dns:
   listen: 127.0.0.1:1053
   ipv6: false
   enhanced-mode: redir-host
-  default-nameserver: [1.1.1.1]
-  proxy-server-nameserver: [1.1.1.1]
-  nameserver: [1.1.1.1]
+  default-nameserver:
+    - 1.1.1.1
+  proxy-server-nameserver:
+    - 1.1.1.1
+  nameserver:
+    - 1.1.1.1
   nameserver-policy:
     'rule-set:ru-selected':
       - 'https://1.1.1.1/dns-query#PROXY'
@@ -77,6 +80,7 @@ dns:
     - DOMAIN-SUFFIX,local,real-ip
     - RULE-SET,ru-selected,fake-ip
     - MATCH,real-ip
+
 profile:
   store-fake-ip: true
 ```
@@ -86,6 +90,16 @@ These are **DNS** rules. They neither bypass TUN nor imply DIRECT. Add ordinary 
 Preserve only necessary local/captive-portal/NTP/game exceptions. Test broken applications individually rather than importing a giant China-specific filter list. Redir-host is the safer local-proxy default if DNS clients can escape proxy capture. Fake-IP DNS cannot be shared with clients that send resulting connections outside mihomo.
 
 Clear stale OS/app DNS cache when switching modes; fake-IP flush also invalidates existing mappings, so treat it as a disruptive operation. Do not tune `fake-ip-ttl` without a measured requirement.
+
+### Real-IP mapping control (v1.19.35+)
+
+`dns.fake-ip-disable-mapping` defaults **false** and is effective only with `enhanced-mode: fake-ip`. Setting it true skips learning **real IP → queried hostname** from ordinary DNS answers. It does not disable fake-IP allocation, the fake-IP pool, or `profile.store-fake-ip`; it has no effect in `redir-host`.
+
+Real-IP exceptions still receive real addresses, but later IP-only connections may no longer recover their hostname for domain rules. Explicit proxy-request names or sniffing may supply it; otherwise a selective profile can fall through to an IP rule or `MATCH,DIRECT`. Leave the option unset/false unless that loss is intentional.
+
+This is not a complete cache wipe: hosts processing can still add mappings, and reload can retain existing mappings. Do not promise immediate memory reclamation or that all real-IP hostname mappings disappear. The default fake-IP filter also corrects the `msftncsi` connectivity-check spelling in this release; it does not replace a profile's explicit filter policy.
+
+Sources: [tagged DNS parsing](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/config/config.go), [middleware](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/dns/middleware.go), [reload state](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/dns/enhancer.go).
 
 ## Resolver transports and modifiers
 
@@ -97,7 +111,7 @@ Clear stale OS/app DNS cache when switching modes; fake-IP flush also invalidate
 | `https://1.1.1.1/dns-query` | DNS over HTTPS |
 | `quic://resolver.example:853` | DoQ; actual endpoint/port must be supported |
 | `system`, `system://` | OS resolver; inspect recursion risk |
-| `dhcp://interface` | Obtain resolver for interface. In v1.19.34 `dhcp://system` is a compatibility alias for `system`, without a CMFA-only platform check; the rolling wiki's restriction is stale. |
+| `dhcp://interface` | Obtain resolver for interface. In v1.19.35 `dhcp://system` is a compatibility alias for `system`, without a CMFA-only platform check; the rolling wiki's restriction is stale. |
 | `ts://tailscale` | DNS of a named Tailscale outbound |
 | `et://easytier` | Named EasyTier overlay A/PTR; use narrowly in policy |
 | `rcode://success` | Empty successful DNS response |

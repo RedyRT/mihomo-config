@@ -1,13 +1,20 @@
 # Demonstration only: TEST-NET endpoint and sample identity; replace the entire node.
 # Policy: curated Russia-inside domains PROXY, unmatched DIRECT. Not a full tunnel.
-# Baseline: official mihomo v1.19.34. Public resolver availability is network-dependent.
+# Baseline: official mihomo v1.19.35. Public resolver availability is network-dependent.
 mixed-port: 7890
+
 allow-lan: false
+
 bind-address: 127.0.0.1
+
 mode: rule
+
 log-level: info
+
 ipv6: false
+
 find-process-mode: strict
+
 profile:
   store-selected: true
   store-fake-ip: false
@@ -31,7 +38,8 @@ proxies:
 proxy-groups:
   - name: PROXY
     type: select
-    proxies: [EXAMPLE-REPLACE]
+    proxies:
+      - EXAMPLE-REPLACE
     empty-fallback: REJECT
 
 rule-providers:
@@ -42,8 +50,8 @@ rule-providers:
     url: 'https://github.com/itdoginfo/allow-domains/releases/latest/download/russia_inside_domain.mrs'
     path: ./rules/ru-selected.mrs
     interval: 21600
-    # Requests this download path; core HTTP retry can dial directly on error.
-    # This is not a fail-closed download guarantee. See providers-groups.md.
+    # Requests this download path, not a complete fail-closed boundary.
+    # A direct path exists on inner setup failure; see rule-sets.md.
     proxy: PROXY
 
 dns:
@@ -54,9 +62,12 @@ dns:
   use-hosts: true
   use-system-hosts: true
   respect-rules: false
-  default-nameserver: [1.1.1.1]
-  proxy-server-nameserver: [1.1.1.1]
-  nameserver: [1.1.1.1]
+  default-nameserver:
+    - 1.1.1.1
+  proxy-server-nameserver:
+    - 1.1.1.1
+  nameserver:
+    - 1.1.1.1
   nameserver-policy:
     'rule-set:ru-selected':
       - 'https://1.1.1.1/dns-query#PROXY'

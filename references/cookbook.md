@@ -1,23 +1,27 @@
 # Operations, API and troubleshooting
 
-Sources: [API](https://wiki.metacubex.one/en/api/), [stable CLI](https://github.com/MetaCubeX/mihomo/blob/v1.19.34/main.go), [stable controller routes](https://github.com/MetaCubeX/mihomo/tree/v1.19.34/hub/route), [configuration](https://wiki.metacubex.one/en/config/).
+Sources: [API](https://wiki.metacubex.one/en/api/), [stable CLI](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/main.go), [stable controller routes](https://github.com/MetaCubeX/mihomo/tree/v1.19.35/hub/route), [configuration](https://wiki.metacubex.one/en/config/).
 
 ## Validate the actual binary and configuration
 
 ```bash
 mihomo -v
 mihomo -h
-mihomo -t -d /path/to/isolated-data -f /absolute/path/config.yaml
+test -f /absolute/path/config.yaml &&
+  mihomo -t -config= -d /path/to/isolated-data -f /absolute/path/config.yaml
 ```
 
 On Windows use the executable path with PowerShell's call operator when needed:
 
 ```powershell
 & 'C:\tools\mihomo.exe' -v
-& 'C:\tools\mihomo.exe' -t -d 'C:\temp\mihomo-check' -f 'C:\profiles\config.yaml'
+if (-not (Test-Path -LiteralPath 'C:\profiles\config.yaml' -PathType Leaf)) { throw 'Config file not found' }
+& 'C:\tools\mihomo.exe' -t -config= -d 'C:\temp\mihomo-check' -f 'C:\profiles\config.yaml'
 ```
 
-`-d` owns provider caches, Geo databases and persistent selections/mappings. `-f` chooses the profile. A relative path depends on the real process working/data directory; use absolute config paths for diagnostics. A GUI/service may run another binary and generated YAML. Inspect actual command line/loaded profile before changing files.
+`-d` owns provider caches, Geo databases and persistent selections/mappings. `-f` chooses the profile only when no inline config overrides it. `-config=` clears the default inherited from `CLASH_CONFIG_STRING`; without it, `-t -f` can report success for unrelated inline content while the file is invalid. Relative `-f` paths resolve against the process working directory, not `-d`; use absolute config paths for diagnostics. A GUI/service may run another binary and generated YAML. Inspect actual command line/loaded profile before changing files.
+
+Verify the file already exists: file-mode initialization can create a missing config containing only `mixed-port: 7890` and then report success. Parsing can also initialize/download required geodata; stage required assets before claiming an offline check.
 
 `-t` parses the config and exits; it does not prove listeners can bind, privilege is sufficient, proxy credentials work, a provider refresh succeeds, or TUN captures traffic. Unknown/obsolete keys may be ignored, and some removed fields emit error logs without a failing exit status. Inspect the complete diagnostics.
 
@@ -26,7 +30,7 @@ Do not treat YAML parsing or a passing bundled validator as a complete upstream 
 Start only when authorized and prepared for network changes:
 
 ```bash
-mihomo -d /path/to/data -f /absolute/path/config.yaml
+mihomo -config= -d /path/to/data -f /absolute/path/config.yaml
 ```
 
 On Linux inspect `systemctl cat <actual-unit>` and `journalctl -u <actual-unit>` if service-managed. Do not invent a service name. Windows GUI service mode and macOS/Android VPN integration are client responsibilities.
@@ -70,7 +74,6 @@ Invoke-RestMethod 'http://127.0.0.1:9090/proxies' -Headers $headers
 | `/providers/rules` | Loaded rule providers and counts |
 | `/rules` | Active order and targets; available hit metadata depends on build |
 | `/connections` | Active metadata, matched rule, `rulePayload`, `chains`; short-lived flows may disappear |
-| `/dns/query?name=example.com&type=A` | Upstream-resolver answer; bypasses DNS service middleware. Not a test of client-visible fake-IP, hosts overrides or listener-side AAAA suppression. |
 | `/traffic`, `/memory` | Traffic/memory streams, not throughput benchmark proof |
 | `/logs?level=debug` | Streaming log evidence; redact unrelated destinations and tokens |
 | `/storage/<key>` | Controller storage value; not a place to expose secrets |
@@ -85,6 +88,7 @@ These are **not** passive inspection:
 |---|---|
 | `PUT /proxies/<group>` with `{"name":"node"}` | Changes current selection; record and restore old value |
 | `DELETE /proxies/<group>` | Clears an automatic group's fixed selection; not selector removal |
+| `GET /dns/query?name=example.com&type=A` | May answer from cache or send an upstream DNS request; not passive or guaranteed fresh. Bypasses listener middleware, so it does not prove fake-IP, hosts or listener-side AAAA behavior. Use an authorized test name. |
 | `GET /proxies/<node>/delay?url=...&timeout=5000` | Sends a probe; milliseconds, measures that URL only |
 | `GET /group/<group>/delay?...` | Probes members and can clear a pinned automatic-group selection |
 | `PUT /providers/proxies/<name>` | Downloads/refreshes a subscription |
@@ -101,9 +105,9 @@ These are **not** passive inspection:
 | `POST /restart` | Restarts the core |
 | `POST /upgrade`, `/upgrade/ui` | Updates binary/dashboard; supply-chain and service impact |
 | `PUT` / `DELETE /storage/<key>` | Changes persistent controller data |
-| `PUT /debug/gc`, `/debug/pprof/*` | Debug actions/profiling; debug level required. In v1.19.34 these routes bypass bearer-secret authentication; restrict controller reachability or independently block `/debug`. Dumps can contain sensitive state. |
+| `PUT /debug/gc`, `/debug/pprof/*` | Debug actions/profiling; debug level required. In v1.19.35 these routes bypass bearer-secret authentication; restrict controller reachability or independently block `/debug`. Dumps can contain sensitive state. |
 
-Check exact supported endpoint/method against the running version. Do not promise every rolling API response shape on old embedded cores. HTTP API secrets do not protect Unix sockets, named pipes, external DoH or debug routes; see [schema](config-schema.md). Test fake-IP, hosts and AAAA suppression through the actual DNS listener/captured client, not `/dns/query`.
+Check exact supported endpoint/method against the running version. Do not promise every rolling API response shape on old embedded cores. HTTP API secrets do not protect Unix sockets, named pipes, external DoH, debug routes or static `/ui` files. Keep the UI directory separate from configs, credentials and subscriptions; see [schema](config-schema.md). Test fake-IP, hosts and AAAA suppression through the actual DNS listener/captured client, not `/dns/query`.
 
 ## Direct, proxy and TUN tests
 
@@ -150,10 +154,10 @@ mihomo convert-ruleset domain text domains.txt domains.mrs
 mihomo convert-ruleset domain mrs domains.mrs decoded.txt
 ```
 
-Inspect decoded contents and type. For CIDRs substitute `ipcidr`. A `.mrs` extension does not establish its internal type. Classical mixed rules must remain text/YAML or be intentionally split.
+Use a new temporary destination: `convert-ruleset` truncates an existing output before validating input contents, even if conversion fails. Inspect decoded contents and type before replacing a working file. For CIDRs substitute `ipcidr`. A `.mrs` extension does not establish its internal type. Classical mixed rules must remain text/YAML or be intentionally split.
 
 The stable core exposes key generation under `mihomo generate`; inspect its usage before selecting key sizes/types. v1.19.34 adds `ss-password` with 128/256/512-bit choices; the correct size depends on the Shadowsocks cipher. Never publish generated private keys.
 
-`mihomo age keygen` and supported `keygen-pq` create encryption identities; `age encrypt <recipient> <input> <output>` and `age decrypt <identity> <input> <output>` handle encrypted config/provider material. Provider `age-secret-key` and CLI `-age-secret-key` are separate scopes. Command-line secrets can appear in process listings/history. See [providers](providers-groups.md) and [stable age implementation](https://github.com/MetaCubeX/mihomo/blob/v1.19.34/component/age/age.go).
+`mihomo age keygen` and supported `keygen-pq` create encryption identities; `age encrypt <recipient> <input> <output>` and `age decrypt <identity> <input> <output>` handle encrypted config/provider material. Provider `age-secret-key` and CLI `-age-secret-key` are separate scopes. Command-line secrets can appear in process listings/history. See [providers](providers-groups.md) and [stable age implementation](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/component/age/age.go).
 
 Before updating a core or feed, back up only the necessary configuration/cache with secret-safe storage. Run the exact target version's config test, then verify actual client behavior. Do not automatically delete the user's working data directory to fix a stale mapping.

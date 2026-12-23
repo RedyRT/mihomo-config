@@ -2,14 +2,25 @@
 
 ## Baseline
 
-- Research date: **2026-12-10**.
-- Official stable core: **mihomo v1.19.34**, returned by GitHub's latest-release API during research; [release](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.34), [fixed complete example](https://github.com/MetaCubeX/mihomo/blob/v1.19.34/docs/config.yaml), [fixed source](https://github.com/MetaCubeX/mihomo/tree/v1.19.34).
+- Research date: **2026-12-23**.
+- Official stable core: **mihomo v1.19.35**, released December 12 and returned by GitHub's latest-release API during research; [release](https://github.com/MetaCubeX/mihomo/releases/tag/v1.19.35), [fixed complete example](https://github.com/MetaCubeX/mihomo/blob/v1.19.35/docs/config.yaml), [fixed source](https://github.com/MetaCubeX/mihomo/tree/v1.19.35), [changes since v1.19.34](https://github.com/MetaCubeX/mihomo/compare/v1.19.34...v1.19.35).
 - Official rolling configuration site: [wiki.metacubex.one/en/config](https://wiki.metacubex.one/en/config/).
-- Documentation source snapshot: [Meta-Docs commit 0ec4dad4496d905b42db3794c49b2ce690a13a5b](https://github.com/MetaCubeX/Meta-Docs/tree/0ec4dad4496d905b42db3794c49b2ce690a13a5b). The [documentation map](documentation-map.md) covers 78 English configuration pages and one untranslated SUB-RULE fallback page.
-- Targeted Russia IP/SNI evidence refresh: **2026-12-11**; [evidence and archive verification](russia-sni-evidence.md). GitHub's [latest-release API](https://api.github.com/repos/MetaCubeX/mihomo/releases/latest) still returned **v1.19.34** on this date. The December 10 wiki inventory remains the configuration documentation baseline; this refresh is not a claim that every wiki page was re-audited.
+- Documentation source snapshot: [Meta-Docs commit ae1be0ea31418552f79529cd54d3f7333b3cf7bf](https://github.com/MetaCubeX/Meta-Docs/tree/ae1be0ea31418552f79529cd54d3f7333b3cf7bf). The [documentation map](documentation-map.md) covers 78 English configuration pages and one untranslated SUB-RULE fallback page.
+- Targeted Russia IP/SNI evidence refresh: **2026-12-11**; [evidence and archive verification](russia-sni-evidence.md). GitHub's [latest-release API](https://api.github.com/repos/MetaCubeX/mihomo/releases/latest) still returned **v1.19.34** on this date. That dated regional evidence remains separate from the December 23 core/wiki compatibility review; no new access-network measurements are claimed.
 - [API reference](https://wiki.metacubex.one/en/api/), [syntax](https://wiki.metacubex.one/en/handbook/syntax/), [official clients](https://wiki.metacubex.one/en/startup/client/client/).
 
 The baseline is a reproducibility target, not a requirement to upgrade or downgrade a user's working GUI. Identify the installed embedded core and preserve its constraints. For newer/older builds, check the feature in that exact source and binary; do not assume rolling docs imply stable support.
+
+### Changes from v1.19.34
+
+- `dns.fake-ip-disable-mapping`: optional fake-IP-mode control of real-address DNS mappings; default false. See [DNS](dns-routing.md).
+- XHTTP HTTP/2 `max-receive-buffer-per-stream`, GOST relay WebSocket and Snell v6 optional outbound `userkey`. See [transports](transports-tls.md) and [protocols](protocols.md).
+- Hysteria2 URI percent-decoding/IPv6 hopping and TUIC ECH dial wiring fixes. See [conversion](node-conversion.md).
+- Linux process-rule lookup survives unrelated `/proc` entries disappearing; domain names are normalized to lowercase before routing. XHTTP connection reuse/clock handling, DIRECT UDP self-loop detection, TUN IPv6 and ECH/WSS outer-ALPN handling also changed. These are upgrade considerations, not proof of network success.
+- Invalid `tun.dns-mode` now warns and returns to legacy behavior at TUN creation. Do not rely on `-t` to catch it.
+- The wiki snapshot retains 79 configuration pages; its transport page adds the HTTP/2 window option. Tagged source establishes new fields that rolling pages have not yet described.
+
+The Windows compatible v1.19.35 release ZIP used for offline checks has SHA-256 `ef7dd4dfd66a3c0f89325b6a69a946ca0962f5419c2e35df70d64647cde5dc6a` (archive hash, not the extracted executable). Checks are limited to structural validation, isolated `-t`, MRS decoding and assistant scenarios, not live protocol/TUN sessions.
 
 ## Source precedence
 
